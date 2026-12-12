@@ -22,13 +22,10 @@ public static class DictionaryStringStringExtension
             throw new ArgumentNullException(nameof(source));
 
         // Reuse the source comparer when available (important if it's OrdinalIgnoreCase, etc.)
-        IEqualityComparer<string>? comparer = (source as Dictionary<string, string>)?.Comparer;
+        var dictionary = source as Dictionary<string, string>;
+        var result = new Dictionary<string, object>(source.Count, dictionary?.Comparer);
 
-        var result = comparer is null
-            ? new Dictionary<string, object>(source.Count)
-            : new Dictionary<string, object>(source.Count, comparer);
-
-        if (source is Dictionary<string, string> dictionary)
+        if (dictionary is not null)
         {
             foreach (KeyValuePair<string, string> entry in dictionary)
                 result.Add(entry.Key, entry.Value);
