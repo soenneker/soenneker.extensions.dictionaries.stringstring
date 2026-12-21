@@ -21,20 +21,25 @@ public static class DictionaryStringStringExtension
         if (source is null)
             throw new ArgumentNullException(nameof(source));
 
-        // Reuse the source comparer when available (important if it's OrdinalIgnoreCase, etc.)
-        var dictionary = source as Dictionary<string, string>;
-        var result = new Dictionary<string, object>(source.Count, dictionary?.Comparer);
-
-        if (dictionary is not null)
+        if (source is Dictionary<string, string> dictionary)
         {
-            foreach (KeyValuePair<string, string> entry in dictionary)
-                result.Add(entry.Key, entry.Value);
+            var copy = new Dictionary<string, object>(dictionary.Count, dictionary.Comparer);
+            if (dictionary.Count == 0)
+                return copy;
 
-            return result;
+            foreach (KeyValuePair<string, string> entry in dictionary)
+                copy.Add(entry.Key, entry.Value);
+
+            return copy;
         }
 
-        foreach (var kvp in source)
-            result.Add(kvp.Key, kvp.Value); // no boxing; string is already a reference type
+        int count = source.Count;
+        var result = new Dictionary<string, object>(count);
+        if (count != 0)
+        {
+            foreach (KeyValuePair<string, string> entry in source)
+                result.Add(entry.Key, entry.Value);
+        }
 
         return result;
     }
