@@ -35,9 +35,23 @@ public static class DictionaryStringStringExtension
 
         int count = source.Count;
         var result = new Dictionary<string, object>(count);
-        if (count != 0)
+        if (count == 0)
+            return result;
+
+        if (source.GetType() == typeof(SortedList<string, string>))
         {
-            foreach (KeyValuePair<string, string> entry in source)
+            var sorted = (SortedList<string, string>)source;
+            for (int i = 0; i < count; i++)
+                result.Add(sorted.GetKeyAtIndex(i), sorted.GetValueAtIndex(i));
+        }
+        else if (source.GetType() == typeof(SortedDictionary<string, string>))
+        {
+            foreach (var entry in (SortedDictionary<string, string>)source)
+                result.Add(entry.Key, entry.Value);
+        }
+        else
+        {
+            foreach (var entry in source)
                 result.Add(entry.Key, entry.Value);
         }
 
